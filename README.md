@@ -1,8 +1,10 @@
 ## 1. Core Concepts and Architecture
+```java
 Every Camel route is composed of key architectural blocks managed inside the CamelContext:
 •	Endpoint: Connectors represented by URIs (`from(...)`, `to(...)`) acting as sources or targets.
 •	Exchange: The container holding the message payload, headers, properties, and exceptions during transit.
 •	Processor: Custom Java components or beans that manipulate or evaluate the message body.
+```
 ```java
 Java DSL
 @Component
