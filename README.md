@@ -1,3 +1,94 @@
+## 1. Core Concepts and Architecture
+Every Camel route is composed of key architectural blocks managed inside the CamelContext:
+•	Endpoint: Connectors represented by URIs (`from(...)`, `to(...)`) acting as sources or targets.
+•	Exchange: The container holding the message payload, headers, properties, and exceptions during transit.
+•	Processor: Custom Java components or beans that manipulate or evaluate the message body.
+```java
+Java DSL
+@Component
+public class OrderRoute extends RouteBuilder {
+    @Override
+    public void configure() {
+        from("direct:start")
+            .log("Received order: ${body}")
+            .to("direct:processOrder");
+    }
+}
+
+XML DSL
+<route id="orderRoute">
+    <from uri="direct:start"/>
+    <log message="Received order: ${body}"/>
+    <to uri="direct:processOrder"/>
+</route>
+```
+
+2.1 Endpoint
+An endpoint is represented by a URI.
+
+Examples:
+from("direct:start")
+from("file:C:/input")
+from("timer:myTimer?period=5000")
+from("jms:queue:orders")
+from("rest:post:orders")
+to("log:output")
+to("direct:process")
+
+Important distinction:
+- from() creates a consumer endpoint. It receives messages.
+- to() creates a producer endpoint. It sends messages.
+
+2.2 Exchange
+An Exchange is Camel's container for the message and its processing information.
+It contains:
+- Message body
+- Headers
+- Exchange properties
+- Exception information
+- Message pattern
+
+Example:
+from("direct:start")
+    .setHeader("orderId", constant(101))
+    .setBody(constant("Order Created"))
+    .log("Body: ${body}")
+    .log("Order ID: ${header.orderId}");
+
+Output:
+Body: Order Created
+Order ID: 101
+
+```java
+2.3 Processor
+A processor is a piece of code that processes an Exchange.
+@Component("orderProcessor")
+public class OrderProcessor implements Processor {
+    @Override
+    public void process(Exchange exchange) {
+        String body = exchange.getMessage()
+                              .getBody(String.class);
+        exchange.getMessage()
+                .setBody(body.toUpperCase());
+    }
+}
+```
+
+Calling it from a route:
+from("direct:start")
+    .process("orderProcessor")
+    .to("log:output");
+
+
+You can also use a Spring service bean:
+from("direct:start")
+    .bean(orderService, "processOrder")
+    .to("log:output");
+
+
+
+## ---------------------------------
+
 # Complete Guide to Apache Camel Routes – From Beginner to Advanced
 
 Apache Camel is an open-source integration framework used to connect different applications, databases, messaging systems, REST APIs, and enterprise services by implementing **Enterprise Integration Patterns (EIPs)**. A **Route** defines the message pipeline—how messages flow from a source endpoint, through processing and transformation steps, to a destination endpoint.
