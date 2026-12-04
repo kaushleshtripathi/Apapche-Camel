@@ -25,7 +25,7 @@ XML DSL
 </route>
 ```
 
-2.1 Endpoint
+## Endpoint
 An endpoint is represented by a URI.
 
 Examples:
@@ -41,7 +41,7 @@ Important distinction:
 - from() creates a consumer endpoint. It receives messages.
 - to() creates a producer endpoint. It sends messages.
 
-2.2 Exchange
+## Exchange
 An Exchange is Camel's container for the message and its processing information.
 It contains:
 - Message body
@@ -61,8 +61,8 @@ Output:
 Body: Order Created
 Order ID: 101
 
+## Processor
 ```java
-2.3 Processor
 A processor is a piece of code that processes an Exchange.
 @Component("orderProcessor")
 public class OrderProcessor implements Processor {
